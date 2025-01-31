@@ -30,3 +30,7 @@ Features:
 1. The frontend sends a user query to the `/search-books` API.
 2. The backend processes the query with the LLM, retrieves data from the penLibrary API, and formats results using the LLM.
 3. The backend returns enhanced book data to the frontend for display.
+
+## Research
+
+To understand how to use the OpenLibrary API, I started by reading their [documentation](https://openlibrary.org/developers/api), focuisng on the query parameters and examples. 
