@@ -30,8 +30,13 @@ Features:
 - AWS Amplify: hosts the frontend (React) application.
 - CI/CD Integration: GitHub Actions Runner. Configured workflows that trigger on each pull request to the  main branch, tests source code and (on passing tests) deploys to Amplify (frontend) and the backend service (Lambda/ECS). 
 
-## Deployment Options
+## Hosting
+- AWS Lambda: Hosts the containerized backend application.
+- API Gateway: Exposes REST endpoints (/search-books) and routes requests to Lambda.
+- AWS ECR (Elastic Container Registry): Stores the container image before deploying to Lambda.
 
+
+### Hosting Options
 ### Option 1: Serverless (AWS Lambda + API Gateway)
 
 Pros
