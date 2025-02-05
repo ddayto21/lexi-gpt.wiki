@@ -4,6 +4,7 @@ For dependency management, I decided to use Poetry for the following reasons:
 - Prevent dependency conflicts in `CI/CD pipelines` and local environments.
 - Make builds more reproducible in Dockerized deployments.
 
+### Poetry Setup
 To setup poetry, I installed `pipx`, update the PATH variable, and then installed poetry with the following commands:
 
 ```bash
@@ -12,32 +13,116 @@ pipx ensurepath
 pipx install poetry
 ```
 
-To initialize Poetry for package management, I ran the command in the project root:
 
-```bash
-poetry init
+## Deployment Setup
+
+
+Install Python 3.10 with Pyenv and use in poetry
+```python
+pyenv install 3.10.13
+pyenv local 3.10.13
 ```
 
-I edited the generated `pyproject.toml` file manually, skipping the interactive mode.
+Verify installation is set to Python 3.10.x
 
-Then, I installed dependencies in a Poetry-managed virtual environment:
+```bash
+python --version
+```
 
+Once Python 3.10 is installed via Pyenv, set Poetry to use it:
+
+```bash 
+poetry env use $(pyenv which python3.10)
+```
+
+Regenerate lock file
+```bash
+poetry lock --no-interaction
+```
+
+Reininstall dependencies
 ```bash
 poetry install
 ```
 
-- I referenced `pyproject.toml` and `poetry.lock` in the Dockerfile, running poetry install to ensure the container had all required dependencies, to facilitate CI/CD reproducibility. 
+## Deployment Steps
 
-- I kept requirements.txt minimal by specifying only direct dependencies with version ranges to balance stability and flexibility. To properly transition to pyproject.toml, I edited it directly to allow for better version control and managing dependencies with `poetry update` or `poetry lock`.
-
-
-## Building Docker Image
-In order to test the Dockerfile on macOS, I ran the following command: 
+### Install AWS CLI & CDK
 
 ```bash
-docker build --no-cache -t backend-app .
+poetry add awscli aws-sam-cli
 ```
 
+### Install AWS CLI
+```bash
+brew install awscli
+```
+## AWS Credentials
+- Go to AWS Console → [AWS IAM Management Console](https://console.aws.amazon.com/iam/home)
+
+Navigate to:
+- IAM (Identity and Access Management)
+- In the left sidebar, click Users
+- Create a new IAM User
+Assign the appropriate policies to IAM User:
+- AWSLambdaFullAccess
+- AmazonAPIGatewayAdministrator
+- AmazonEC2ContainerRegistryFullAccess
+- IAMFullAccess
+- CloudWatchLogsFullAccess
+
+
+Create a new access key
+- Click Security credentials
+- Scroll to Access keys
+- Select "Create access key"
+- Copy both the "Access Key ID" and "Secret Access Key" into the `.env` file
+
+
+```bash
+aws configure
+```
+
+### Authenticate Docker with ECR 
+
+Run the following command to log in to AWS Elastic Container Registry (ECR):
+
+```bash
+aws ecr get-login-password --region ${AWS_REGION} | docker login --username AWS --password-stdin  ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com
+```
+
+
+### Create Repository in ECR 
+```bash
+aws ecr create-repository \
+    --repository-name ${ECR_REPOSITORY_NAME} \
+    --region ${AWS_REGION}
+```
+## Build Docker Image 
+
+```bash
+docker buildx build \
+  --platform linux/amd64 \
+  --provenance=false \
+  -t ${ECR_REPOSITORY_NAME}:latest \
+  --load .
+```
+
+### Tag Image With ECR URI
+```bash
+docker tag ${ECR_REPOSITORY_NAME}:latest \
+ ${AWS_ACCOUNT_ID}.dkr.ecr.us-east-2.amazonaws.com/${ECR_REPOSITORY_NAME}:latest
+```
+
+#### Push Image to ECR
+```bash
+docker push ${AWS_ACCOUNT_ID}.dkr.ecr.us-east-2.amazonaws.com/${ECR_REPOSITORY_NAME}:latest
+```
+
+### Authenticate Docker to ECS
+```bash
+aws ecr get-login-password --region us-east-2 | docker login --username AWS --password-stdin 312093527157.dkr.ecr.us-east-2.amazonaws.com
+```
 
 To run the container, I ran the command:
 
