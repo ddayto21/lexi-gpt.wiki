@@ -78,40 +78,7 @@ aws ecr get-login-password --region us-east-2 | docker login --username AWS --pa
 ```
 
 
-## Deployment Setup
-
-
-Install Python 3.10 with Pyenv and use in poetry
-```python
-pyenv install 3.10.13
-pyenv local 3.10.13
-```
-
-Verify installation is set to Python 3.10.x
-
-```bash
-python --version
-```
-
-Once Python 3.10 is installed via Pyenv, set Poetry to use it:
-
-```bash 
-poetry env use $(pyenv which python3.10)
-```
-
-Regenerate lock file
-```bash
-poetry lock --no-interaction
-```
-
-Reininstall dependencies
-```bash
-poetry install
-```
-
-## Deployment Steps
-
-Install AWS CLI & CDK
+## Install AWS CLI
 
 ```bash
 poetry add awscli aws-sam-cli
