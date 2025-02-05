@@ -1,12 +1,12 @@
-# Choosing the Right Hosting Solution
+## Tradeoff Analysis
 
-## The Challenge at Hand
+### Introduction
 
 Building a **REST API** that integrates with the **OpenLibrary Web Service** and a **Large Language Model (LLM)** is more complicated than it seems on the surface. The API needs to be fast, scalable, and cost-effective, all while delivering a seamless user experience. To meet these demands, we evaluated two hosting options: **AWS Lambda (Serverless)** and **AWS ECS (Fargate)**. Here’s how we navigated the tradeoffs to arrive at the best solution.
 
 ---
 
-## What Does the API Need?
+### System Requirements
 
 Before diving into the hosting options, it’s important to understand the core requirements of the **Book Search REST API**:
 
@@ -19,11 +19,11 @@ Before diving into the hosting options, it’s important to understand the core 
 
 ---
 
-## The Contenders: AWS Lambda vs. AWS ECS (Fargate)
+## Deployment Options
 
-### AWS Lambda: The Serverless Option
+### AWS Lambda
 
-#### Why It’s Appealing
+Pros
 - **Deployment Speed**:  
   Lambda makes deployment a breeze. Upload your code or container image via a CLI or CI/CD pipeline, and you’re good to go. It’s perfect for teams that need to move fast or experiment with new ideas.
 
@@ -39,7 +39,7 @@ Before diving into the hosting options, it’s important to understand the core 
 - **Integration with AWS Services**:  
   Lambda integrates seamlessly with other AWS services like **S3**, **DynamoDB**, and **CloudWatch**. This makes it a natural fit for event-driven architectures. Plus, pairing it with **API Gateway** to expose endpoints is straightforward.
 
-#### Where It Falls Short
+Cons
 - **Cold Start Latency**:  
   The first request after a period of inactivity can experience a delay, known as a cold start. For user-facing APIs, this could mean breaching the **1-3 second response time** requirement.
 
@@ -57,9 +57,9 @@ Before diving into the hosting options, it’s important to understand the core 
 
 ---
 
-### AWS ECS (Fargate): The Containerized Approach
+### AWS ECS (Fargate)
 
-#### Why It’s a Strong Contender
+Pros
 - **Containerized Approach**:  
   Fargate leverages Docker, ensuring consistent environments from development to production. Push your container image, and Fargate handles the rest. It’s a streamlined process that simplifies deployment.
 
@@ -75,7 +75,7 @@ Before diving into the hosting options, it’s important to understand the core 
 - **Scalability**:  
   Fargate’s auto-scaling capabilities ensure that your application can handle growing traffic loads with ease. It’s a solid choice for projects with predictable or steadily increasing usage.
 
-#### Where It Falls Short
+Cons
 - **Cost with Consistent Traffic**:  
   Fargate charges for running containers, even when they’re idle. For applications with consistent traffic, this can be more expensive than Lambda’s pay-per-invocation model.
 
@@ -93,9 +93,9 @@ Before diving into the hosting options, it’s important to understand the core 
 
 ---
 
-## The Verdict: Why Fargate Wins
+## Decision
 
-After weighing the pros and cons, **AWS ECS (Fargate)** emerges as the better choice for the **Book Search REST API**. Here’s why:
+After weighing the pros and cons, **AWS ECS (Fargate)** seems like the better choice for the **Book Search REST API**. Here’s why:
 
 - **Low Latency**: Fargate avoids cold starts, ensuring consistent response times within the **1-3 second** window. This is critical for delivering a smooth user experience.
 - **Scalability**: Fargate’s auto-scaling capabilities make it well-suited for handling both spiky and consistent traffic.
@@ -106,7 +106,7 @@ While **AWS Lambda** has its merits—particularly its cost-effectiveness for lo
 
 ---
 
-## Setup Virtual Environment
+## Deployment Setup
 
 
 Install Python 3.10 with Pyenv and use in poetry
